@@ -451,7 +451,7 @@
                 }
             },
             "parameters": {
-                "inputImageFolder": "alignTool = 'RealityScan' ? 'colmap\\\\' : 'images\\\\'",
+                "inputImageFolder": "alignTool = 'RealityScan' ? 'colmap\\\\' : splatTool = 'PostShot' ? 'images\\\\' : '.\\\\'",
                 "camerasFile": "alignTool = 'RealityScan' ? 'colmap\\\\sparse\\\\0\\\\Cameras.txt' : 'sparse\\\\0\\\\cameras.txt'",
                 "pointsFile": "alignTool = 'RealityScan' ? 'colmap\\\\sparse\\\\0\\\\Points3D.txt' : 'sparse\\\\0\\\\points3D.txt'",
                 "imagesFile": "alignTool = 'RealityScan' ? 'colmap\\\\sparse\\\\0\\\\Images.txt' : 'sparse\\\\0\\\\images.txt'",
