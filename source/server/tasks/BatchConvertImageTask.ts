@@ -37,6 +37,8 @@ export interface IBatchConvertImageTaskParameters extends ITaskParameters
     filetype?: string;
     /** Clips image to black (value < 128) or white (value > 128) */
     level?: number;
+    /** Visualize local contrast for a visual focus check. */
+    sharpnessMap?: boolean;
 }
 
 /**
@@ -58,7 +60,8 @@ export default class BatchConvertImageTask extends ToolTask
             outputImageFolder: { type: "string", minLength: 1 },
             quality: { type: "integer", minimum: 0, maximum: 100, default: 70 },
             filetype: { type: "string", default: "jpg" },
-            level: { type: "integer", minimum: 0, maximum: 255}
+            level: { type: "integer", minimum: 0, maximum: 255},
+            sharpnessMap: { type: "boolean", default: false }
         },
         required: [
             "inputImageFolder",
@@ -80,7 +83,8 @@ export default class BatchConvertImageTask extends ToolTask
             outputImageFolder: params.outputImageFolder,
             quality: params.quality,
             batchConvertType: params.filetype,
-            level: params.level
+            level: params.level,
+            sharpnessMap: params.sharpnessMap
         };
 
         this.addTool("ImageMagick", settings);

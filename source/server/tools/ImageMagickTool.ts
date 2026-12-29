@@ -57,6 +57,8 @@ export interface IImageMagickToolSettings extends IToolSettings
     outputImageFolder?: string;
     /** Filetype to batch convert folders of images to. */
     batchConvertType?: string;
+    /** Render a local contrast map instead of the source colors. */
+    sharpnessMap?: boolean;
 }
 
 export type ImageMagickInstance = ToolInstance<ImageMagickTool, IImageMagickToolSettings>;
@@ -92,7 +94,13 @@ export default class ImageMagickTool extends Tool<ImageMagickTool, IImageMagickT
 
             let quality = settings.quality || 70;
 
-            if (settings.level) {
+            if (settings.sharpnessMap) {
+                // Use the same scale across a shoot. Auto-leveling each frame would
+                // make a uniformly blurred photo appear as sharp as a focused one.
+                operation += ' -auto-orient -alpha off -colorspace Gray -statistic StandardDeviation 3x3';
+                operation += ' -blur 0x4 -level 0,12% -colorspace sRGB +level-colors "#18254B","#FFD950" -strip';
+            }
+            else if (settings.level) {
                 const lvl = settings.level;
                 const pct = (lvl/255*100).toFixed(2);
                 operation += ` -level ${lvl <= 128 ? pct+"%" : "0,"+pct+"%"}`;
