@@ -51,6 +51,11 @@
                 "minimum": 0,
                 "maximum": 100
             },
+            "sharpnessMaps": {
+                "type": "boolean",
+                "description": "Deliver PNG focus maps for visual review. Yellow shows high local contrast. Smooth surfaces can look dark even when in focus.",
+                "default": false
+            },
             "convertToJpg": {
                 "type": "boolean",
                 "default": false
@@ -167,7 +172,7 @@
         ],
         "advanced": [
             "alignmentLimit", "convertToJpg", "tiepointLimit", "keypointLimit", "turntableGroups", "genericPreselection", "depthMaxNeighbors",
-            "meshQuality", "customFaceCount", "depthMapQuality", "saveScreenshot", "levelClipAlign", "clipLevel", "maskMode", "wbTint", "wbTemperature"
+            "meshQuality", "customFaceCount", "depthMapQuality", "saveScreenshot", "sharpnessMaps", "levelClipAlign", "clipLevel", "maskMode", "wbTint", "wbTemperature"
         ],
         "additionalProperties": false
     },
@@ -377,6 +382,47 @@
                 "sharpeningEnabled": "sharpeningEnabled",
                 "lensProfile": "lensProfile",
                 "tool": "RawTherapee"
+            },
+            "success": "sharpnessMaps ? 'make-sharpness-folder' : 'photogrammetry'",
+            "failure": "$failure"
+        },
+        "make-sharpness-folder": {
+            "task": "FileOperation",
+            "description": "Create a separate folder for focus maps",
+            "pre": {
+                "sharpnessFolder": "outputFileBaseName & '-sharpness'"
+            },
+            "parameters": {
+                "operation": "'CreateFolder'",
+                "name": "sharpnessFolder"
+            },
+            "success": "'render-sharpness'",
+            "failure": "$failure"
+        },
+        "render-sharpness": {
+            "task": "BatchConvertImage",
+            "description": "Show local contrast across each input photo",
+            "parameters": {
+                "inputImageFolder": "convertToJpg or preprocess ? sourceFolderConverted : sourceFolderBaseName",
+                "outputImageFolder": "sharpnessFolder",
+                "sharpnessMap": true,
+                "filetype": "'png'"
+            },
+            "success": "'zip-sharpness'",
+            "failure": "$failure"
+        },
+        "zip-sharpness": {
+            "task": "Zip",
+            "description": "Package focus maps for delivery",
+            "pre": {
+                "deliverables": {
+                    "sharpnessArchive": "sharpnessFolder & '.zip'"
+                }
+            },
+            "parameters": {
+                "operation": "'zip'",
+                "inputFile1": "sharpnessFolder",
+                "outputFile": "deliverables.sharpnessArchive"
             },
             "success": "'photogrammetry'",
             "failure": "$failure"
